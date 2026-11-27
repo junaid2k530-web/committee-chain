@@ -74,6 +74,9 @@ Next.js 16 + wagmi 2 + viem + RainbowKit. Run: `cd web && npm install && npm run
 - `next.config.ts` aliases `@x402/*` to a stub: optional deps of wagmi's Base connector that break the Turbopack build. Leave it.
 - Join approves deposit + every round's payment in one go, so "Pay this round" is one tx during the demo.
 - Vercel: set Root Directory = `web`. Commit `web/deployments/` after the Fuji deploy.
+- **LIVE: https://committee-chain.vercel.app** (Vercel team "hack", auto-deploys every push to `main`).
+- RPC: reads go to PublicNode (`avalanche-fuji-c-chain-rpc.publicnode.com`) with the official Fuji RPC as fallback.
+  The official one rate-limits per IP (429, shows up as a CORS error) and caps eth_getLogs at 100 blocks — don't make it primary again.
 
 ## Voice (/voice)
 Express + viem, read-only. Run: `cd voice && npm install && npm start` (port 3001, `NETWORK=fuji` default). See voice/README.md.
