@@ -18,8 +18,11 @@ type Item = {
   fresh?: boolean;
 };
 
-const CHUNK = 2000n; // public Fuji RPC limits eth_getLogs ranges
-const MAX_CHUNKS = 40n;
+// Public Fuji RPC rejects eth_getLogs spanning more than 100 blocks (toBlock - fromBlock must be <= 99).
+// First load looks back at most CHUNK * MAX_CHUNKS blocks (~1.5-3h on Fuji), then polls only new blocks.
+const CHUNK = 100n;
+const MAX_CHUNKS = 60n;
+const PARALLEL = 10;
 const SHOWN = new Set(["Joined", "Started", "Contributed", "Slashed", "PayoutSent", "PayoutForfeited", "ReserveUsed", "Completed"]);
 
 export function Activity({ address, me }: { address: Address; me?: Address }) {
@@ -46,9 +49,9 @@ export function Activity({ address, me }: { address: Address; me?: Address }) {
         const ranges: [bigint, bigint][] = [];
         for (let s = from; s <= latest; s += CHUNK) ranges.push([s, s + CHUNK - 1n > latest ? latest : s + CHUNK - 1n]);
         const logs = [];
-        for (let i = 0; i < ranges.length; i += 5) {
+        for (let i = 0; i < ranges.length; i += PARALLEL) {
           const batch = await Promise.all(
-            ranges.slice(i, i + 5).map(([fromBlock, toBlock]) => client!.getLogs({ address, fromBlock, toBlock })),
+            ranges.slice(i, i + PARALLEL).map(([fromBlock, toBlock]) => client!.getLogs({ address, fromBlock, toBlock })),
           );
           logs.push(...batch.flat());
         }
