@@ -1,0 +1,8 @@
+node_modules
+.env
+cache
+artifacts
+coverage
+.impeccable
+deployments/hardhat.json
+deployments/localhost.json

@@ -1,0 +1,76 @@
+@import "tailwindcss";
+
+/* Committee Chain tokens
+   ink    deep bottle green: the colour of a bank ledger and of rupee notes; trust, money
+   leaf   action green
+   turn   marigold: whose turn it is to receive the pot
+   slash  red: missed payment, collateral taken
+   paper  cool off-white page, surface white cards */
+:root {
+  --paper: #eef2f0;
+  --surface: #ffffff;
+  --ink: #10302b;
+  --muted: #5a6b67;
+  --line: #d5dfdb;
+  --leaf: #1f6b52;
+  --turn: #e3a21a;
+  --turn-soft: #fbefd2;
+  --slash: #c4302b;
+  --slash-soft: #fbe3e1;
+}
+
+@theme inline {
+  --color-paper: var(--paper);
+  --color-surface: var(--surface);
+  --color-ink: var(--ink);
+  --color-muted: var(--muted);
+  --color-line: var(--line);
+  --color-leaf: var(--leaf);
+  --color-turn: var(--turn);
+  --color-turn-soft: var(--turn-soft);
+  --color-slash: var(--slash);
+  --color-slash-soft: var(--slash-soft);
+  --font-sans: var(--font-body);
+  --font-display: var(--font-display);
+  --font-urdu: var(--font-urdu);
+}
+
+html {
+  color-scheme: light;
+}
+
+body {
+  background: var(--paper);
+  color: var(--ink);
+  font-family: var(--font-body), system-ui, sans-serif;
+}
+
+:focus-visible {
+  outline: 2px solid var(--leaf);
+  outline-offset: 2px;
+}
+
+/* The one loud moment: a member gets slashed */
+@keyframes slash-in {
+  0% { transform: translateY(-12px) scale(0.98); opacity: 0; }
+  12% { transform: translateY(0) scale(1); opacity: 1; }
+  16%, 24% { transform: translateX(-6px); }
+  20%, 28% { transform: translateX(6px); }
+  32%, 88% { transform: translateX(0); opacity: 1; }
+  100% { opacity: 0; }
+}
+.slash-alert {
+  animation: slash-in 6s ease-out forwards;
+}
+@keyframes row-flash {
+  from { background-color: var(--slash); color: #fff; }
+  to { background-color: var(--slash-soft); }
+}
+.slash-row-new {
+  animation: row-flash 1.6s ease-out;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .slash-alert { animation: none; }
+  .slash-row-new { animation: none; }
+}
