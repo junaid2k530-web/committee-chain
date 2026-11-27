@@ -2,7 +2,7 @@
 import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
-import { createPublicClient, http, formatUnits, getAddress, type Abi, type Address } from "viem";
+import { createPublicClient, fallback, http, formatUnits, getAddress, type Abi, type Address } from "viem";
 import { avalancheFuji, hardhat } from "viem/chains";
 
 const here = path.dirname(fileURLToPath(import.meta.url));
@@ -27,8 +27,15 @@ const committeeAbi = readJson<Abi>(path.join(deploymentsDir, "abi", "Committee.j
 const factoryAbi = readJson<Abi>(path.join(deploymentsDir, "abi", "CommitteeFactory.json"));
 
 const chain = NETWORK === "fuji" ? avalancheFuji : hardhat;
-const rpc = process.env.RPC_URL || (NETWORK === "fuji" ? "https://api.avax-test.network/ext/bc/C/rpc" : "http://127.0.0.1:8545");
-export const client = createPublicClient({ chain, transport: http(rpc) });
+// PublicNode first: the official Fuji RPC rate-limits per IP (429). Official stays as fallback. RPC_URL overrides.
+const transport =
+  NETWORK === "fuji"
+    ? fallback([
+        http(process.env.RPC_URL || "https://avalanche-fuji-c-chain-rpc.publicnode.com"),
+        http("https://api.avax-test.network/ext/bc/C/rpc"),
+      ])
+    : http(process.env.RPC_URL || "http://127.0.0.1:8545");
+export const client = createPublicClient({ chain, transport });
 
 export const TOKEN_DECIMALS = 6;
 export const fmt = (v: bigint) => {

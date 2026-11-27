@@ -18,11 +18,12 @@ type Item = {
   fresh?: boolean;
 };
 
-// Public Fuji RPC rejects eth_getLogs spanning more than 100 blocks (toBlock - fromBlock must be <= 99).
-// First load looks back at most CHUNK * MAX_CHUNKS blocks (~1.5-3h on Fuji), then polls only new blocks.
-const CHUNK = 100n;
-const MAX_CHUNKS = 60n;
-const PARALLEL = 10;
+// Reads go through PublicNode (see app/providers.tsx), which accepts 2000-block log ranges. The official Fuji RPC
+// (fallback only) caps ranges at 100 blocks, so logs fail for a poll if PublicNode is down; the next poll retries.
+// First load looks back at most CHUNK * MAX_CHUNKS blocks, then polls only new blocks.
+const CHUNK = 2000n;
+const MAX_CHUNKS = 40n;
+const PARALLEL = 4;
 const SHOWN = new Set(["Joined", "Started", "Contributed", "Slashed", "PayoutSent", "PayoutForfeited", "ReserveUsed", "Completed"]);
 
 export function Activity({ address, me }: { address: Address; me?: Address }) {
