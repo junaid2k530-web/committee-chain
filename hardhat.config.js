@@ -6,7 +6,12 @@ require("@nomicfoundation/hardhat-chai-matchers");
 require("@nomicfoundation/hardhat-verify");
 
 // Your deployer wallet's private key (a FRESH testnet-only wallet, never your real one)
-const PRIVATE_KEY = process.env.PRIVATE_KEY;
+// Only used if it looks like a real 32-byte key, so `npm test` works even with a bad/missing .env
+const RAW_KEY = (process.env.PRIVATE_KEY || "").trim();
+const PRIVATE_KEY = /^(0x)?[0-9a-fA-F]{64}$/.test(RAW_KEY) ? RAW_KEY : undefined;
+if (RAW_KEY && !PRIVATE_KEY) {
+  console.warn("⚠  PRIVATE_KEY in .env is not a valid 32-byte private key (did you paste the wallet ADDRESS?). Fuji deploy disabled.");
+}
 
 module.exports = {
   solidity: {

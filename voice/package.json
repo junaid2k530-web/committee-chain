@@ -1,0 +1,25 @@
+{
+  "name": "committee-voice",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Vapi tool server for the Committee Chain Urdu voice agent (read-only, Fuji)",
+  "type": "module",
+  "scripts": {
+    "start": "tsx src/server.ts",
+    "dev": "tsx watch src/server.ts",
+    "typecheck": "tsc --noEmit",
+    "create-assistant": "tsx scripts/create-assistant.ts"
+  },
+  "engines": { "node": ">=20" },
+  "dependencies": {
+    "dotenv": "^16.4.7",
+    "express": "^5.1.0",
+    "tsx": "^4.20.0",
+    "viem": "^2.30.0"
+  },
+  "devDependencies": {
+    "@types/express": "^5.0.0",
+    "@types/node": "^22.0.0",
+    "typescript": "^5.8.0"
+  }
+}

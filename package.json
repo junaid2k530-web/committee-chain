@@ -9,7 +9,8 @@
     "deploy": "hardhat run scripts/deploy.js --network fuji",
     "sync": "node scripts/sync-deployments.js",
     "verify": "hardhat verify --network fuji",
-    "wallet": "node scripts/new-wallet.js"
+    "wallet": "node scripts/new-wallet.js",
+    "deploy:browser": "hardhat compile && node scripts/browser-deploy.js"
   },
   "keywords": [],
   "author": "",

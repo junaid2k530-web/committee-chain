@@ -1,0 +1,8 @@
+{
+  "network": "fuji",
+  "chainId": 43113,
+  "token": "0x774ebEaef056A513A2c1E2cC359802894466Ba51",
+  "factory": "0xf18ce81c29a5FC6FbAD021fC76A006EcbBe7AFc1",
+  "demoCommittee": "0x8fc883297f4D27Ff53b528537A2EA423AE39b3b2",
+  "startBlock": 61733626
+}

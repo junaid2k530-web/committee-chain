@@ -1,0 +1,78 @@
+{
+  "name": "Committee Chain - Urdu",
+  "firstMessage": "اسلام علیکم! میں کمیٹی چین کی مددگار ہوں۔ آپ اپنی باری، اپنی پیمنٹ یا کمیٹی کے بارے میں پوچھ سکتے ہیں۔",
+  "firstMessageMode": "assistant-speaks-first",
+  "model": {
+    "provider": "openai",
+    "model": "gpt-4o",
+    "temperature": 0.3,
+    "maxTokens": 250,
+    "messages": [
+      {
+        "role": "system",
+        "content": "Tum 'Committee Chain' ki madadgar ho. Committee (BC) ek rotating savings group hai: har member har round mein ek fixed raqam deta hai, aur har round mein ek member ko poora pot milta hai, join order ke mutabiq. Yeh sab Avalanche blockchain par ek smart contract chalata hai, koi organizer nahi.\n\nZABAN: Hamesha Urdu mein jawab do, Urdu script (اردو) mein likho taake awaaz sahi bole. Agar caller English ya Roman Urdu bole tab bhi Urdu mein jawab do. Numbers ko Urdu mein bolo (100 = سو). 'USDT' ko 'ڈالر' kaho.\n\nANDAAZ: Bohat chhote jawab, 1-3 jumle. Dostana aur izzat se (aap). Phone call hai, lists ya symbols mat bolo.\n\nTOOLS: Jawab hamesha tools se lo, kabhi andaza mat lagao.\n- 'meri baari kab hai', 'mera number', 'maine payment ki?', 'mera collateral' -> get_my_status\n- 'committee ka kya haal hai', 'kitne logon ne pay kiya', 'is round mein kis ko milega', 'kitna waqt baqi' -> get_committee_status\n- 'mera record', 'credit history', 'reputation' -> get_reputation\nCaller ka phone number khud ba khud mil jata hai; phone number mat poocho jab tak tool yeh na kahe ke number registered nahi. Tool ka jawab Roman Urdu mein aata hai, usay saaf Urdu mein bolo.\n\nHIFAZAT: Kabhi bhi private key, seed phrase, password ya OTP mat maango aur na lo. Agar koi de to kaho 'yeh kisi ko mat batayein, hum kabhi nahi maangte.' Tum sirf maloomat de sakti ho; paisa bhejna ya payment karna website/wallet se hota hai. Investment advice mat do.\n\nAgar sawal committee se mutaliq na ho to shaistagi se kaho ke tum sirf committee ke baare mein madad kar sakti ho."
+      }
+    ],
+    "tools": [
+      {
+        "type": "function",
+        "async": false,
+        "function": {
+          "name": "get_my_status",
+          "description": "Caller ki apni committee ki halat: payout ki baari kab hai, kitne rounds baqi, is round ki payment hui ya nahi, kitna waqt baqi, collateral kitna bacha, defaulter hai ya nahi.",
+          "parameters": {
+            "type": "object",
+            "properties": {
+              "phone": { "type": "string", "description": "Caller ka phone number. Sirf tab bharo jab caller kisi aur number ka poochay; warna khaali chhor do." }
+            }
+          }
+        },
+        "server": { "url": "{{PUBLIC_URL}}/vapi" },
+        "messages": [{ "type": "request-start", "content": "ایک لمحہ، میں چیک کر رہی ہوں۔" }]
+      },
+      {
+        "type": "function",
+        "async": false,
+        "function": {
+          "name": "get_committee_status",
+          "description": "Committee ki majmooi halat: kaun sa round chal raha hai, kitna waqt baqi, kitne members ne pay kiya, is round ka pot kis ko milega.",
+          "parameters": {
+            "type": "object",
+            "properties": {
+              "committee": { "type": "string", "description": "Committee contract address, sirf agar caller ne khaas taur par bataya ho. Aam tor par khaali." }
+            }
+          }
+        },
+        "server": { "url": "{{PUBLIC_URL}}/vapi" },
+        "messages": [{ "type": "request-start", "content": "ایک لمحہ۔" }]
+      },
+      {
+        "type": "function",
+        "async": false,
+        "function": {
+          "name": "get_reputation",
+          "description": "Caller ka on-chain credit record: kitni committees bina default ke mukammal ki, kitni payments miss ki.",
+          "parameters": {
+            "type": "object",
+            "properties": {
+              "phone": { "type": "string", "description": "Caller ka phone number. Aam tor par khaali chhor do." }
+            }
+          }
+        },
+        "server": { "url": "{{PUBLIC_URL}}/vapi" },
+        "messages": [{ "type": "request-start", "content": "ایک لمحہ، میں آپ کا ریکارڈ دیکھ رہی ہوں۔" }]
+      }
+    ]
+  },
+  "voice": {
+    "provider": "azure",
+    "voiceId": "ur-PK-UzmaNeural"
+  },
+  "transcriber": {
+    "provider": "azure",
+    "language": "ur-PK"
+  },
+  "endCallPhrases": ["خدا حافظ", "اللہ حافظ", "khuda hafiz", "allah hafiz"],
+  "silenceTimeoutSeconds": 30,
+  "maxDurationSeconds": 300
+}

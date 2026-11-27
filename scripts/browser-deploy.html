@@ -1,0 +1,155 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Committee Chain — Fuji deploy</title>
+<style>
+  :root { --bg:#0f1115; --card:#181b22; --text:#e8eaf0; --muted:#9aa3b2; --accent:#e84142; --ok:#3ecf8e; --err:#ff6b6b; }
+  * { box-sizing: border-box; }
+  body { margin:0; background:var(--bg); color:var(--text); font:15px/1.5 system-ui, sans-serif; padding:32px 16px; }
+  main { max-width:640px; margin:0 auto; }
+  h1 { font-size:22px; margin:0 0 4px; }
+  p.sub { color:var(--muted); margin:0 0 24px; }
+  .card { background:var(--card); border-radius:12px; padding:20px; margin-bottom:16px; }
+  button { background:var(--accent); color:#fff; border:0; border-radius:8px; padding:10px 18px; font-size:15px; cursor:pointer; }
+  button:disabled { opacity:.45; cursor:default; }
+  ol { padding-left:20px; margin:0; }
+  li { margin:8px 0; color:var(--muted); }
+  li.run { color:var(--text); }
+  li.done { color:var(--ok); }
+  li.fail { color:var(--err); }
+  code, a { word-break:break-all; }
+  a { color:#7fb4ff; }
+  #log { font:12px/1.5 ui-monospace, monospace; color:var(--muted); white-space:pre-wrap; margin-top:12px; }
+  .row { display:flex; gap:12px; flex-wrap:wrap; align-items:center; }
+</style>
+</head>
+<body>
+<main>
+  <h1>Deploy Committee Chain to Fuji</h1>
+  <p class="sub">Uses your wallet extension. You will confirm 3 transactions. Needs ~0.2 Fuji AVAX.</p>
+
+  <div class="card">
+    <div class="row">
+      <button id="connect">1. Connect wallet</button>
+      <span id="who"></span>
+    </div>
+  </div>
+
+  <div class="card">
+    <button id="deploy" disabled>2. Deploy</button>
+    <ol style="margin-top:14px">
+      <li id="s-token">Deploy MockUSDT</li>
+      <li id="s-factory">Deploy CommitteeFactory</li>
+      <li id="s-committee">Create "GIKI Demo Committee" (3 members, 100/round, 100 collateral, 180s rounds)</li>
+      <li id="s-save">Save deployments/fuji.json</li>
+    </ol>
+    <div id="log"></div>
+  </div>
+</main>
+<script src="/ethers.js"></script>
+<script>
+const FUJI = {
+  chainId: "0xa869",
+  chainName: "Avalanche Fuji C-Chain",
+  nativeCurrency: { name: "AVAX", symbol: "AVAX", decimals: 18 },
+  rpcUrls: ["https://api.avax-test.network/ext/bc/C/rpc"],
+  blockExplorerUrls: ["https://testnet.snowtrace.io"],
+};
+const EXPLORER = "https://testnet.snowtrace.io";
+const $ = (id) => document.getElementById(id);
+const log = (m) => { $("log").textContent += m + "\n"; };
+const step = (id, cls, extra) => { const el = $(id); el.className = cls; if (extra) el.innerHTML += " — " + extra; };
+const link = (kind, v) => `<a href="${EXPLORER}/${kind}/${v}" target="_blank" rel="noopener">${v.slice(0,10)}…</a>`;
+
+// Progress survives a page reload, so a failed step never redeploys what already worked
+const store = {
+  get() { try { return JSON.parse(localStorage.getItem("cc-deploy") || "{}"); } catch { return {}; } },
+  set(v) { try { localStorage.setItem("cc-deploy", JSON.stringify(v)); } catch {} },
+};
+
+let signer, contracts;
+
+$("connect").onclick = async () => {
+  try {
+    if (!window.ethereum) throw new Error("No wallet found. Open this page in the browser that has Core or MetaMask.");
+    await window.ethereum.request({ method: "eth_requestAccounts" });
+    try {
+      await window.ethereum.request({ method: "wallet_switchEthereumChain", params: [{ chainId: FUJI.chainId }] });
+    } catch (e) {
+      if (e.code === 4902 || /Unrecognized|not added/i.test(e.message || "")) {
+        await window.ethereum.request({ method: "wallet_addEthereumChain", params: [FUJI] });
+      } else throw e;
+    }
+    const provider = new ethers.BrowserProvider(window.ethereum);
+    const net = await provider.getNetwork();
+    if (net.chainId !== 43113n) throw new Error("Wallet is not on Fuji (chain 43113).");
+    signer = await provider.getSigner();
+    const addr = await signer.getAddress();
+    const bal = await provider.getBalance(addr);
+    $("who").innerHTML = `<code>${addr}</code><br>${Number(ethers.formatEther(bal)).toFixed(4)} AVAX on Fuji`;
+    if (bal < ethers.parseEther("0.15")) log("⚠ Low balance. Get Fuji AVAX from the Avalanche Builder Hub faucet first.");
+    contracts = await (await fetch("/contracts.json")).json();
+    $("deploy").disabled = false;
+  } catch (e) { log("✗ " + (e.shortMessage || e.message)); }
+};
+
+$("deploy").onclick = async () => {
+  $("deploy").disabled = true;
+  const state = store.get();
+  const me = await signer.getAddress();
+  if (state.deployer && state.deployer !== me) { Object.keys(state).forEach((k) => delete state[k]); }
+  state.deployer = me;
+  try {
+    // Block before anything is deployed: the web app scans events from here
+    if (!state.startBlock) { state.startBlock = await signer.provider.getBlockNumber(); store.set(state); }
+    // 1. MockUSDT
+    step("s-token", "run");
+    if (!state.token) {
+      const f = new ethers.ContractFactory(contracts.MockUSDT.abi, contracts.MockUSDT.bytecode, signer);
+      const c = await f.deploy(); log("MockUSDT tx " + c.deploymentTransaction().hash);
+      await c.waitForDeployment(); state.token = await c.getAddress(); store.set(state);
+    }
+    step("s-token", "done", link("address", state.token));
+
+    // 2. Factory
+    step("s-factory", "run");
+    if (!state.factory) {
+      const f = new ethers.ContractFactory(contracts.CommitteeFactory.abi, contracts.CommitteeFactory.bytecode, signer);
+      const c = await f.deploy(); log("Factory tx " + c.deploymentTransaction().hash);
+      await c.waitForDeployment(); state.factory = await c.getAddress(); store.set(state);
+    }
+    step("s-factory", "done", link("address", state.factory));
+
+    // 3. Demo committee
+    step("s-committee", "run");
+    const factory = new ethers.Contract(state.factory, contracts.CommitteeFactory.abi, signer);
+    if (!state.demoCommittee) {
+      const existing = await factory.getAllCommittees();
+      if (existing.length === 0) {
+        const tx = await factory.createCommittee(
+          "GIKI Demo Committee", state.token, ethers.parseUnits("100", 6), ethers.parseUnits("100", 6), 3, 180);
+        log("createCommittee tx " + tx.hash);
+        await tx.wait();
+      }
+      state.demoCommittee = (await factory.getAllCommittees())[0]; store.set(state);
+    }
+    step("s-committee", "done", link("address", state.demoCommittee));
+
+    // 4. Save
+    step("s-save", "run");
+    const r = await fetch("/save", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify(state) });
+    const j = await r.json();
+    if (!j.ok) throw new Error(j.error);
+    step("s-save", "done", "done. You can close this tab.");
+    log("\n✓ All done. Tell Claude it's deployed.");
+  } catch (e) {
+    document.querySelectorAll("li.run").forEach((li) => (li.className = "fail"));
+    log("✗ " + (e.shortMessage || e.message) + "\nFix it and press Deploy again — finished steps are skipped.");
+    $("deploy").disabled = false;
+  }
+};
+</script>
+</body>
+</html>

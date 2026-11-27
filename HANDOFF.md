@@ -1,5 +1,20 @@
 # Handoff: where step 0 stands (Nov 28, 2026)
 
+## UPDATE: step 0 is DONE — contracts are live on Fuji
+Deployed from Remix with the Core wallet (no deployer key needed, so the wallet steps below were skipped):
+
+| Contract | Address |
+|---|---|
+| MockUSDT (verified) | `0x774ebEaef056A513A2c1E2cC359802894466Ba51` |
+| CommitteeFactory (verified) | `0xf18ce81c29a5FC6FbAD021fC76A006EcbBe7AFc1` |
+| GIKI Demo Committee (3 members, 100/round, 100 collateral, **180s rounds**) | `0x8fc883297f4D27Ff53b528537A2EA423AE39b3b2` |
+
+`deployments/`, `web/deployments/` and `voice/deployments/` are synced and committed (startBlock 61733626).
+`/voice` is built and answers from Fuji. Next: Hamza deploys `web/` to Vercel; Junaid fills `voice/users.json` and connects Vapi.
+The original step-0 notes below are kept for reference.
+
+---
+
 Open this folder in Claude Code and say: **"Read HANDOFF.md and CLAUDE.md, then finish step 0."**
 
 ## Done

@@ -1,0 +1,6 @@
+{
+  "_comment": "Demo users for Fuji: phone number -> wallet. Fill in the 3 demo wallets (A, B, C) and the phones you will call from. Any format works: 03001234567, +92 300 1234567, 923001234567.",
+  "+923000000001": { "name": "Ali", "address": "0x0000000000000000000000000000000000000001" },
+  "+923000000002": { "name": "Sara", "address": "0x0000000000000000000000000000000000000002" },
+  "+923000000003": { "name": "Bilal", "address": "0x0000000000000000000000000000000000000003" }
+}
