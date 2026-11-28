@@ -5,14 +5,16 @@ A committee (BC) where nobody can run off with the pot. A smart contract holds t
 ## Live on Avalanche Fuji
 | | |
 |---|---|
-| Web app | https://committee-chain.vercel.app |
+| Web app | https://committee-chain-giki.vercel.app |
+| Voice agent tools (Vapi calls these) | https://committee-chain-voice.vercel.app/health |
 | CommitteeFactory (verified) | [`0xf18ce81c29a5FC6FbAD021fC76A006EcbBe7AFc1`](https://testnet.snowtrace.io/address/0xf18ce81c29a5FC6FbAD021fC76A006EcbBe7AFc1) |
 | MockUSDT (verified) | [`0x774ebEaef056A513A2c1E2cC359802894466Ba51`](https://testnet.snowtrace.io/address/0x774ebEaef056A513A2c1E2cC359802894466Ba51) |
 | A full 3-round demo committee | [`0xf93fa66d5Eb9E3fD5d01b734D12a9a1fB9e3fD52`](https://testnet.snowtrace.io/address/0xf93fa66d5Eb9E3fD5d01b734D12a9a1fB9e3fD52) |
 
 **Try it:** connect Core or MetaMask on Fuji, press "Get 1,000 test mUSDT", then join a committee or start one.
-The Core wallet's scam scanner may flag the new Vercel domain (false positive). If it blocks transactions, run the app locally:
-`cd web && npm install && npm run build && npx next start -p 3000`, then open http://localhost:3000.
+Press **Ask in Urdu** in the header to talk to the voice agent about the connected wallet's committees.
+Use the `committee-chain-giki` address above: Core's scam scanner flags the older `committee-chain.vercel.app` (false positive).
+To run the app locally instead: `cd web && npm install && npm run build && npx next start -p 3000`, then open http://localhost:3000.
 
 Pitch material (video script, judge Q&A, submission text) is in [`pitch/`](pitch/). Voice agent setup is in [`voice/README.md`](voice/README.md).
 

@@ -41,15 +41,22 @@ NETWORK=localhost DEPLOYMENTS_DIR=../deployments npm start       # in /voice
 STEP=close npx hardhat run scripts/simulate-local.js --network localhost   # close round -> C slashed
 ```
 
+## Live deployment
+Deployed on Vercel as its own project **committee-chain-voice** (root directory `voice`, Express preset, auto-deploys on push):
+`https://committee-chain-voice.vercel.app` (`/health`, `/tools/<name>`, `/vapi`). Env: `DEFAULT_PHONE=03000000001`;
+optionally `VAPI_SECRET` (must match the secret in `voice/.env` that create-assistant sends to Vapi).
+The Vapi agent "Committee Chain - Urdu" points its tools at `https://committee-chain-voice.vercel.app/vapi`.
+Fuji addresses, ABIs and `users.json` are bundled via JSON imports, so redeploy (push) after changing them.
+
 ## Connect to Vapi
-1. Expose the server: `ngrok http 3001` (or deploy to Render: root dir `voice`, build `npm install`, start `npm start`,
-   env `NETWORK=fuji`). Addresses/ABIs come from `voice/deployments/` (refresh with `npm run sync` in the repo root).
+1. Host the server: the Vercel project above, or locally with a tunnel (`cloudflared tunnel --url http://localhost:3001` or `ngrok http 3001`).
+   Addresses/ABIs come from `voice/deployments/` (refresh with `npm run sync` in the repo root).
 2. Put the 3 demo wallets + the phones you'll call from into `users.json`.
-3. In `voice/.env`: `VAPI_API_KEY` (private key), `PUBLIC_URL` (ngrok/Render URL), optionally `VAPI_SECRET`.
+3. In `voice/.env`: `VAPI_API_KEY` (private key), `PUBLIC_URL` (the server's URL), optionally `VAPI_SECRET`.
 4. `npm run create-assistant` → creates the assistant from `vapi/assistant.json`. Re-run with `VAPI_ASSISTANT_ID=...` to update it.
 5. In the Vapi dashboard, test with "Talk", then attach the assistant to a phone number for the live call.
 
-Voice/transcriber: `vapi/assistant.json` uses Azure `ur-PK-UzmaNeural` (TTS) and Azure `ur-PK` (STT).
+Voice/transcriber: `vapi/assistant.json` uses Azure `ur-PK-UzmaNeural` (TTS) and Azure `ur-IN` (STT; Vapi's Azure transcriber has no `ur-PK`).
 If Vapi rejects either, swap the transcriber to `{"provider":"gladia","language":"ur"}` or the voice to an
 ElevenLabs multilingual voice; the system prompt already tells the model to reply in Urdu script.
 

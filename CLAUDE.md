@@ -74,12 +74,17 @@ Next.js 16 + wagmi 2 + viem + RainbowKit. Run: `cd web && npm install && npm run
 - `next.config.ts` aliases `@x402/*` to a stub: optional deps of wagmi's Base connector that break the Turbopack build. Leave it.
 - Join approves deposit + every round's payment in one go, so "Pay this round" is one tx during the demo.
 - Vercel: set Root Directory = `web`. Commit `web/deployments/` after the Fuji deploy.
-- **LIVE: https://committee-chain.vercel.app** (Vercel team "hack", auto-deploys every push to `main`).
+- **LIVE: https://committee-chain-giki.vercel.app** (Vercel team "hack", project committee-chain, auto-deploys every push to `main`).
+  The original committee-chain.vercel.app is flagged as malicious by Core's scanner (Blockaid false positive); use the giki address.
+- "Ask in Urdu" button (components/VoiceButton.tsx) starts a Vapi web call with the connected wallet; needs
+  NEXT_PUBLIC_VAPI_PUBLIC_KEY (set in Vercel as Config type, and in web/.env.local locally).
 - RPC: reads go to PublicNode (`avalanche-fuji-c-chain-rpc.publicnode.com`) with the official Fuji RPC as fallback.
   The official one rate-limits per IP (429, shows up as a CORS error) and caps eth_getLogs at 100 blocks — don't make it primary again.
 
 ## Voice (/voice)
 Express + viem, read-only. Run: `cd voice && npm install && npm start` (port 3001, `NETWORK=fuji` default). See voice/README.md.
+- **LIVE: https://committee-chain-voice.vercel.app** (separate Vercel project, root `voice`). The Vapi agent's tools point at `/vapi` there,
+  so no laptop or tunnel is needed. Caller resolution: website wallet (call variableValues) > phone number > DEFAULT_PHONE.
 - Vapi POSTs tool calls to `/vapi`; tools `get_my_status`, `get_committee_status`, `get_reputation` return short Roman-Urdu text.
   The caller's own number (`call.customer.number`) is used, so nobody has to say their number.
 - Phone → wallet map: `voice/users.json` (fill in the 3 demo wallets + the phones you call from).

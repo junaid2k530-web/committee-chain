@@ -20,8 +20,8 @@ Committee Chain replaces the organiser with a smart contract on Avalanche C-Chai
 ## What is built and working
 - Three contracts (MockUSDT, CommitteeFactory, Committee), 9 passing tests, deployed on Fuji. MockUSDT and CommitteeFactory are verified.
 - A full three-round committee ran on Fuji with three wallets: C skipped round 1 and was slashed while A still got 300; in round 3, B (already paid out) and C both skipped and were slashed. The member who paid every round (A) put in 500 and got 900 back. B ended 100 down and C 300 down.
-- Web app (Next.js, wagmi, RainbowKit) live on Vercel.
-- Voice agent: Vapi assistant with Urdu system prompt, Azure Urdu voice, and three read-only tools served by a small Express + viem server.
+- Web app (Next.js, wagmi, RainbowKit) live on Vercel, with an "Ask in Urdu" button that starts a voice call for the connected wallet.
+- Voice agent: Vapi assistant with Urdu system prompt, Azure Urdu voice, and three read-only tools served by a small Express + viem server, also on Vercel.
 
 ## How we use Avalanche
 Contracts on Fuji C-Chain, paid in a test stablecoin with 6 decimals. Fees are a fraction of a cent and transactions confirm in about two seconds, which matters for small monthly payments. Roadmap: a large committee network could run on its own Avalanche L1.
@@ -38,10 +38,10 @@ Digital committee apps already exist (Oraan in Pakistan, MoneyFellows in Egypt),
 - The contract can't tell an accident from cheating; one late payment counts as a default. Next: a grace period with a small late fee.
 - Reputation is tied to a wallet, and anyone can make a new wallet. Next: link it to a verified phone number or ID.
 - The voice agent can answer questions but can't take payments.
-- Core wallet's scam scanner currently flags our new Vercel domain (a false positive; report it to Blockaid before submitting and update this line). Run the web app locally if Core blocks it.
+- Core wallet's scam scanner flagged our first Vercel address (a false positive), so the app is served at committee-chain-giki.vercel.app.
 
 ## Links
-- Live app: https://committee-chain.vercel.app
+- Live app: https://committee-chain-giki.vercel.app
 - Code: https://github.com/junaid2k530-web/committee-chain
 - CommitteeFactory: https://testnet.snowtrace.io/address/0xf18ce81c29a5FC6FbAD021fC76A006EcbBe7AFc1
 - MockUSDT: https://testnet.snowtrace.io/address/0x774ebEaef056A513A2c1E2cC359802894466Ba51
