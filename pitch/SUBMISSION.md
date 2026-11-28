@@ -46,5 +46,5 @@ Digital committee apps already exist (Oraan in Pakistan, MoneyFellows in Egypt),
 - CommitteeFactory: https://testnet.snowtrace.io/address/0xf18ce81c29a5FC6FbAD021fC76A006EcbBe7AFc1
 - MockUSDT: https://testnet.snowtrace.io/address/0x774ebEaef056A513A2c1E2cC359802894466Ba51
 - Full demo committee (all 3 rounds): https://testnet.snowtrace.io/address/0xf93fa66d5Eb9E3fD5d01b734D12a9a1fB9e3fD52
-- Demo video: [add link]
+- Demo video: https://youtu.be/g_tnFbqPQIc
 - Team: [add names]
