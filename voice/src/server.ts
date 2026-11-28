@@ -59,7 +59,11 @@ app.post("/vapi", async (req: Request, res: Response) => {
           raw = {};
         }
       }
-      const args: ToolArgs = { phone: raw.phone || callerNumber, committee: raw.committee || undefined };
+      // Browser test calls have no caller number: fall back to DEFAULT_PHONE (a demo member) if set
+      const args: ToolArgs = {
+        phone: raw.phone || callerNumber || process.env.DEFAULT_PHONE || undefined,
+        committee: raw.committee || undefined,
+      };
       const result = await runTool(fnName, args);
       console.log(`→ ${fnName}(${JSON.stringify(args)}) = ${result}`);
       return { toolCallId: tc.id, result };

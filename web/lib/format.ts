@@ -28,7 +28,14 @@ export function duration(seconds: number) {
 export function errorText(e: unknown): string {
   const err = e as { shortMessage?: string; message?: string; details?: string; cause?: unknown };
   const raw = err?.shortMessage || err?.message || String(e);
-  if (/user rejected|denied/i.test(raw)) return "You cancelled the request in your wallet.";
+  if (typeof console !== "undefined") console.error("[tx error]", e);
+  if (/user rejected|denied/i.test(raw)) {
+    // Wallets also use "rejected" for refusals the user never saw (e.g. a site or account not allowed),
+    // so show the wallet's own words under the friendly line.
+    const details = (err?.details || (err?.cause as { message?: string } | undefined)?.message || err?.message || "")
+      .split("\n").find((l) => l.trim() && !/^(Request Arguments|Details|Version):?/i.test(l.trim())) ?? "";
+    return `The wallet refused the request.${details ? ` Wallet said: ${details.trim().slice(0, 160)}` : ""}`;
+  }
   if (/insufficient funds/i.test(raw)) return "Not enough AVAX for gas. Get test AVAX from the Fuji faucet.";
   if (/ERC20InsufficientBalance/i.test(raw)) return "Not enough mUSDT. Tap “Get 1,000 test mUSDT” first.";
   const reason = raw.match(/reverted with the following reason:\s*\n?(.+)/i)?.[1]

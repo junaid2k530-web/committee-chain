@@ -70,7 +70,7 @@
   },
   "transcriber": {
     "provider": "azure",
-    "language": "ur-PK"
+    "language": "ur-IN"
   },
   "endCallPhrases": ["خدا حافظ", "اللہ حافظ", "khuda hafiz", "allah hafiz"],
   "silenceTimeoutSeconds": 30,

@@ -1,6 +1,6 @@
 {
-  "_comment": "Demo users for Fuji: phone number -> wallet. Fill in the 3 demo wallets (A, B, C) and the phones you will call from. Any format works: 03001234567, +92 300 1234567, 923001234567.",
-  "+923000000001": { "name": "Ali", "address": "0x0000000000000000000000000000000000000001" },
-  "+923000000002": { "name": "Sara", "address": "0x0000000000000000000000000000000000000002" },
-  "+923000000003": { "name": "Bilal", "address": "0x0000000000000000000000000000000000000003" }
+  "_comment": "Demo users for Fuji: phone number -> wallet. A joins first (gets round 1), B second, C last and skips paying. Replace the placeholder phones with the numbers you will call from. Any format works: 03001234567, +92 300 1234567, 923001234567.",
+  "+923000000001": { "name": "Member A", "address": "0x6BF5faf6a55ce558091EBAf9365E49Cbf2339c41" },
+  "+923000000002": { "name": "Member B", "address": "0xf4eaB761D5481744e177e15825eE88959124C35a" },
+  "+923000000003": { "name": "Member C", "address": "0xe5ca705C603D89178D3bfF5cbFB7B9AC33761eB3" }
 }
