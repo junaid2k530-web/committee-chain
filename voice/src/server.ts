@@ -79,8 +79,13 @@ app.post("/vapi", async (req: Request, res: Response) => {
   res.json({ results });
 });
 
-const port = Number(process.env.PORT || 3001);
-app.listen(port, () => {
-  console.log(`Committee voice tools on http://localhost:${port}  (network: ${NETWORK})`);
-  console.log(`  factory ${deployment.factory}  demo committee ${deployment.demoCommittee}`);
-});
+// On Vercel the platform runs the exported app; locally (npm start) we listen on a port.
+if (!process.env.VERCEL) {
+  const port = Number(process.env.PORT || 3001);
+  app.listen(port, () => {
+    console.log(`Committee voice tools on http://localhost:${port}  (network: ${NETWORK})`);
+    console.log(`  factory ${deployment.factory}  demo committee ${deployment.demoCommittee}`);
+  });
+}
+
+export default app;

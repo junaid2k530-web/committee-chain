@@ -4,12 +4,18 @@ import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { createPublicClient, fallback, http, formatUnits, getAddress, type Abi, type Address } from "viem";
 import { avalancheFuji, hardhat } from "viem/chains";
+// Fuji addresses + ABIs are imported (not read from disk) so they are bundled when deployed to Vercel.
+import fujiDeploymentJson from "../deployments/fuji.json" with { type: "json" };
+import committeeAbiJson from "../deployments/abi/Committee.json" with { type: "json" };
+import factoryAbiJson from "../deployments/abi/CommitteeFactory.json" with { type: "json" };
 
 const here = path.dirname(fileURLToPath(import.meta.url));
 const voiceDir = path.resolve(here, "..");
 
 export const NETWORK = process.env.NETWORK || "fuji";
-// Own copy (voice/deployments, refreshed by `npm run sync` at the repo root): Render only uploads this folder.
+// Own copy (voice/deployments, refreshed by `npm run sync` at the repo root).
+// Files on disk are only read for local testing (NETWORK=localhost or DEPLOYMENTS_DIR set).
+const useFiles = NETWORK !== "fuji" || !!process.env.DEPLOYMENTS_DIR;
 const deploymentsDir = process.env.DEPLOYMENTS_DIR
   ? path.resolve(process.env.DEPLOYMENTS_DIR)
   : path.resolve(voiceDir, "deployments");
@@ -22,9 +28,15 @@ function readJson<T>(file: string): T {
 }
 
 type Deployment = { network: string; chainId: number; token: Address; factory: Address; demoCommittee: Address };
-export const deployment = readJson<Deployment>(path.join(deploymentsDir, `${NETWORK}.json`));
-const committeeAbi = readJson<Abi>(path.join(deploymentsDir, "abi", "Committee.json"));
-const factoryAbi = readJson<Abi>(path.join(deploymentsDir, "abi", "CommitteeFactory.json"));
+export const deployment: Deployment = useFiles
+  ? readJson<Deployment>(path.join(deploymentsDir, `${NETWORK}.json`))
+  : (fujiDeploymentJson as Deployment);
+const committeeAbi: Abi = useFiles
+  ? readJson<Abi>(path.join(deploymentsDir, "abi", "Committee.json"))
+  : (committeeAbiJson as Abi);
+const factoryAbi: Abi = useFiles
+  ? readJson<Abi>(path.join(deploymentsDir, "abi", "CommitteeFactory.json"))
+  : (factoryAbiJson as Abi);
 
 const chain = NETWORK === "fuji" ? avalancheFuji : hardhat;
 // PublicNode first: the official Fuji RPC rate-limits per IP (429). Official stays as fallback. RPC_URL overrides.

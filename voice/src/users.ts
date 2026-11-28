@@ -4,6 +4,8 @@ import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { getAddress, type Address } from "viem";
 import { NETWORK } from "./chain.js";
+// The Fuji demo users are imported so they are bundled when deployed to Vercel.
+import usersJson from "../users.json" with { type: "json" };
 
 const voiceDir = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 
@@ -19,10 +21,13 @@ export function normalizePhone(p: string): string {
 }
 
 function load(): User[] {
-  const candidates = [path.join(voiceDir, `users.${NETWORK}.json`), path.join(voiceDir, "users.json")];
-  const file = candidates.find((f) => fs.existsSync(f));
-  if (!file) return [];
-  const raw = JSON.parse(fs.readFileSync(file, "utf8")) as Record<string, { name: string; address: string } | string>;
+  // users.<NETWORK>.json (e.g. users.localhost.json) wins when it exists on disk; otherwise the bundled users.json
+  const override = path.join(voiceDir, `users.${NETWORK}.json`);
+  const file = NETWORK !== "fuji" && fs.existsSync(override) ? override : "users.json";
+  const raw = (file === "users.json" ? usersJson : JSON.parse(fs.readFileSync(file, "utf8"))) as Record<
+    string,
+    { name: string; address: string } | string
+  >;
   const out: User[] = [];
   for (const [phone, v] of Object.entries(raw)) {
     if (phone.startsWith("_") || typeof v !== "object") continue;
