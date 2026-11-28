@@ -3,6 +3,7 @@ import { Bricolage_Grotesque, Instrument_Sans, Noto_Nastaliq_Urdu } from "next/f
 import Link from "next/link";
 import { Providers } from "./providers";
 import { WalletButton } from "@/components/WalletButton";
+import { VoiceButton } from "@/components/VoiceButton";
 import "./globals.css";
 
 const display = Bricolage_Grotesque({ variable: "--font-display", subsets: ["latin"] });
@@ -29,7 +30,10 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
                   کمیٹی
                 </span>
               </Link>
-              <WalletButton />
+              <div className="flex items-center gap-2">
+                <VoiceButton />
+                <WalletButton />
+              </div>
             </div>
           </header>
           <main className="mx-auto max-w-5xl px-4 pb-32 pt-6 sm:pt-10">{children}</main>

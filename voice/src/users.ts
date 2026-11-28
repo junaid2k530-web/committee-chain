@@ -39,6 +39,9 @@ export const findByPhone = (phone: string) => {
   return n ? users.find((u) => u.phone === n) : undefined;
 };
 
+export const findByAddress = (addr: Address) =>
+  users.find((u) => u.address.toLowerCase() === addr.toLowerCase());
+
 export const nameOf = (addr: Address) =>
   users.find((u) => u.address.toLowerCase() === addr.toLowerCase())?.name ??
   `wallet ${addr.slice(0, 6)}…${addr.slice(-4)}`;

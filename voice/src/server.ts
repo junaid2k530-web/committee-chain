@@ -46,6 +46,10 @@ app.post("/vapi", async (req: Request, res: Response) => {
 
   // The caller's own number, so "meri baari kab hai?" works without asking for it
   const callerNumber: string | undefined = message.call?.customer?.number ?? message.customer?.number;
+  // Calls started from our website carry the connected wallet (Vapi web SDK: variableValues / metadata)
+  const overrides = message.call?.assistantOverrides ?? message.assistantOverrides ?? {};
+  const callWallet: string | undefined =
+    overrides.variableValues?.wallet || overrides.metadata?.wallet || message.call?.metadata?.wallet || undefined;
   const calls: any[] = message.toolCallList ?? message.toolCalls ?? [];
 
   const results = await Promise.all(
@@ -59,9 +63,12 @@ app.post("/vapi", async (req: Request, res: Response) => {
           raw = {};
         }
       }
-      // Browser test calls have no caller number: fall back to DEFAULT_PHONE (a demo member) if set
+      // Website calls: answer for the connected wallet. Phone calls: the caller's number.
+      // Dashboard test calls have neither: fall back to DEFAULT_PHONE (a demo member) if set.
+      const wallet = raw.wallet || callWallet || undefined;
       const args: ToolArgs = {
-        phone: raw.phone || callerNumber || process.env.DEFAULT_PHONE || undefined,
+        wallet,
+        phone: raw.phone || callerNumber || (wallet ? undefined : process.env.DEFAULT_PHONE) || undefined,
         committee: raw.committee || undefined,
       };
       const result = await runTool(fnName, args);
